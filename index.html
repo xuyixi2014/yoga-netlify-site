@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="瑜伽抖音助手">
+<meta name="theme-color" content="#7c6cf0">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E7%91%9C%E4%BC%B0%E6%8A%96%E9%9F%B3%E5%8A%A9%E6%89%8B%22%2C%22short_name%22%3A%22%E7%91%9C%E4%BC%B0%E5%8A%A9%E6%89%8B%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f5f7%22%2C%22theme_color%22%3A%22%237c6cf0%22%7D">
+<title>瑜伽馆抖音内容助手</title>
+<style>
+  :root{--bg:#f4f5f7;--card:#fff;--ink:#1f2329;--sub:#6b7280;--line:#e5e7eb;--brand:#7c6cf0;--brand2:#4f9d8f;--soft:#f1eeff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;padding:14px;font-size:16px}
+  .wrap{max-width:680px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 4px}
+  .tag{display:inline-block;background:var(--soft);color:var(--brand);font-size:12px;padding:2px 10px;border-radius:999px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .tabs{display:flex;gap:8px;margin-top:14px}
+  .tab{flex:1;text-align:center;padding:12px 6px;border-radius:12px;font-size:15px;font-weight:600;background:#fff;border:1px solid var(--line);color:var(--sub)}
+  .tab.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .panel{display:none}.panel.on{display:block}
+  label{display:block;font-size:14px;color:var(--sub);margin:14px 0 6px;font-weight:600}
+  label:first-child{margin-top:0}
+  input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink);min-height:48px}
+  textarea{min-height:96px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand)}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  button{cursor:pointer;border:none;border-radius:12px;padding:14px 18px;font-size:15px;font-weight:600;font-family:inherit;flex:1;min-height:50px}
+  .primary{background:var(--brand);color:#fff}
+  .ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  button:active{transform:translateY(1px)}
+  .hint{font-size:13px;color:var(--sub);margin-top:8px;line-height:1.5}
+  .out{white-space:pre-wrap;font-size:15px;background:#fbfbfd;border:1px dashed var(--line);border-radius:12px;padding:14px;min-height:90px;max-height:60vh;overflow:auto;margin-top:12px}
+  .status{font-size:13px;margin-top:8px;color:var(--brand2)}
+  .status.err{color:#dc2626}
+  footer{font-size:12px;color:var(--sub);text-align:center;margin:14px 0 4px}
+  @media(max-width:560px){.btns{flex-direction:column}button{width:100%}body{padding:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧘 瑜伽馆抖音内容助手</h1>
+  <span class="tag">点一下就用</span>
+
+  <div class="tabs">
+    <div class="tab on" id="t1" onclick="sw(1)">📹 内容生成</div>
+    <div class="tab" id="t2" onclick="sw(2)">💬 客户回复</div>
+  </div>
+
+  <div class="panel on" id="p1">
+    <div class="card">
+      <label>今日主推（课程 / 活动 / 痛点）</label>
+      <input id="topic" placeholder="如：上班族肩颈放松小班课">
+      <label>门店信息（城市 / 商圈 / 店名）</label>
+      <input id="store" placeholder="如：杭州滨江 · 静瑜伽">
+      <label>目标客群</label>
+      <input id="aud" placeholder="如：久坐上班族 / 产后妈妈">
+      <label>视频形式</label>
+      <select id="fmt"><option>口播</option><option>跟练</option><option>探店</option><option>学员见证</option></select>
+      <div class="btns">
+        <button class="primary" id="gen">✨ 直接 AI 生成</button>
+        <button class="ghost" id="copy">📋 只生成提示词</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="p2">
+    <div class="card">
+      <label>客户原话（评论 / 私信内容）</label>
+      <textarea id="msg" placeholder="如：多少钱一节课啊？有没有体验课"></textarea>
+      <label>场景（可让 AI 自动判断）</label>
+      <select id="scene"><option>自动判断</option><option>咨询价格</option><option>预约 / 要体验</option><option>问地址 / 路线</option><option>质疑 / 投诉</option><option>单纯闲聊</option></select>
+      <div class="btns">
+        <button class="primary" id="gen2">💡 生成回复话术</button>
+        <button class="ghost" id="copy2">📋 只生成提示词</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>结果</label>
+    <div class="out" id="out">填好信息，点「直接 AI 生成」即可。</div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <footer>保密·无需填写任何设置</footer>
+</div>
+
+<script>
+/* ============================================================
+   ① 无需前端 Key：请求经 Netlify 云函数 /.netlify/functions/gen 代理，
+   DeepSeek Key 存于服务端环境变量 DEEPSEEK_API_KEY，前端永不暴露。
+   ============================================================ */
+const CONFIG = {
+  base: "https://api.deepseek.com/",
+  model: "deepseek-chat",
+  api: "/.netlify/functions/gen"   // 由 Netlify 云函数代理，Key 在服务端
+};
+
+const SYS_GEN = `你是一位精通本地生活门店（瑜伽/健身/康养）抖音引流的内容操盘手，深谙抖音算法：稳定更新、内容垂直、前3秒强钩子、评论区引导私域。你把"门店日常"包装成"用户忍不住看完并私信"的短视频。语言口语化、有温度、不硬广。
+
+收到输入后，严格按以下6块输出：
+1. 标题（3条）：前3秒钩子优先，可用数字/反差/痛点/地域。
+2. 口播脚本（30-60秒）：分「开场钩子→痛点/反差→价值演示→行动钩子」四段，标注镜头/动作。
+3. 视频描述文案：带emoji，引导评论或私信，3-5行。
+4. 话题标签（5-8个）：含「地域+垂直+泛流量」组合。
+5. 最佳发布时间+理由：结合客群作息。
+6. 评论区引导话术：1条置顶+2条常见评论回复。
+
+注意：抖音对"治疗/治愈"敏感，医学类用"放松/舒缓/改善"代替，避免违规。`;
+
+const SYS_REPLY = `你是瑜伽馆的私域接待助手，负责在抖音评论区/私信回复潜在客户。目标：用温暖、不像推销的语气回应，自然引导对方私信或到店体验。规则：
+- 先共情/肯定，再给信息
+- 价格类：不直接报死价，引导"私信发你本月新客套餐"
+- 地址类：给清晰地标+怎么找到
+- 质疑/投诉：先道歉倾听，给解决方案，必要时引导加店长微信
+- 避免医疗承诺词（治疗/治愈），用放松/舒缓/改善
+- 口语化，像真人馆主在聊
+按"【判断】场景+意图"和"【回复】可直接复制发送的话术"输出，必要时给1条备选。`;
+
+function sw(n){document.getElementById('t1').classList.toggle('on',n===1);
+  document.getElementById('t2').classList.toggle('on',n===2);
+  document.getElementById('p1').classList.toggle('on',n===1);
+  document.getElementById('p2').classList.toggle('on',n===2);}
+function setOut(t){document.getElementById('out').textContent=t;}
+function setStatus(m,e){const s=document.getElementById('status');s.textContent=m;s.className='status'+(e?' err':'');}
+function keyReady(){return true;}  // 走服务端代理，无需前端 Key
+
+function buildGen(){const t=document.getElementById('topic').value.trim();
+  const s=document.getElementById('store').value.trim();const a=document.getElementById('aud').value.trim();
+  const f=document.getElementById('fmt').value;
+  if(!t||!s||!a){alert('先把「主推 / 门店 / 客群」三项填一下～');return null;}
+  return `今日主推：${t}\n门店信息：${s}\n目标客群：${a}\n视频形式：${f}\n\n请按角色要求输出6块内容。`;}
+
+document.getElementById('copy').onclick=()=>{const u=buildGen();if(!u)return;
+  const full=`【系统角色】\n${SYS_GEN}\n\n【本次输入】\n${u}`;
+  navigator.clipboard.writeText(full).then(()=>{setOut(full);setStatus('✅ 提示词已复制，粘贴到任意 AI 即可生成。');})
+  .catch(()=>{setOut(full);setStatus('已生成，请手动复制上方内容。');});};
+
+document.getElementById('gen').onclick=()=>callAI(buildGen,SYS_GEN,'内容');
+
+function buildReply(){const m=document.getElementById('msg').value.trim();
+  const sc=document.getElementById('scene').value;
+  if(!m){alert('先把客户的原话贴进来～');return null;}
+  return `客户原话：${m}\n场景：${sc}\n\n请按角色要求输出回复话术。`;}
+
+document.getElementById('copy2').onclick=()=>{const u=buildReply();if(!u)return;
+  const full=`【系统角色】\n${SYS_REPLY}\n\n【本次输入】\n${u}`;
+  navigator.clipboard.writeText(full).then(()=>{setOut(full);setStatus('✅ 提示词已复制，粘贴到任意 AI 即可生成。');})
+  .catch(()=>{setOut(full);setStatus('已生成，请手动复制上方内容。');});};
+
+document.getElementById('gen2').onclick=()=>callAI(buildReply,SYS_REPLY,'回复');
+
+async function callAI(builder,sys,kind){
+  const u=builder();if(!u)return;
+  if(!keyReady()){
+    const full=`【系统角色】\n${sys}\n\n【本次输入】\n${u}`;
+    navigator.clipboard.writeText(full).then(()=>{setOut(full);
+      setStatus('（未配置 Key，已切换为复制提示词模式）粘贴到任意 AI 即可。');})
+    .catch(()=>{setOut(full);setStatus('已生成，请手动复制。');});
+    return;
+  }
+  const m=CONFIG.model;
+  setStatus('⏳ 正在生成'+kind+'…');setOut('');
+  try{
+    const r=await fetch(CONFIG.api,{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({sys:sys,user:u,model:m})});
+    if(!r.ok){const er=await r.text();throw new Error('接口返回 '+r.status+'：'+er);}
+    const d=await r.json();const txt=d.text||'(空响应)';
+    setOut(txt);setStatus('✅ 生成完成。');
+  }catch(e){let msg='❌ 生成失败：'+e.message;
+    if(e.message.includes('Failed to fetch')||e.message.includes('CORS'))
+      msg+='（请确认已部署 Netlify 云函数，或改用「只生成提示词」模式）';
+    setOut('');setStatus(msg,true);}
+}
+</script>
+</body>
+</html>
